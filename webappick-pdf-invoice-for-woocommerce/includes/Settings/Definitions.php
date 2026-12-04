@@ -428,6 +428,14 @@ final class Definitions {
 				'default' => '11',
 				'section' => 'invoice',
 			),
+			// New in 4.0.4 (new option, nothing existing changes): size of the
+			// item meta lines; '' keeps the 4.0.0 rule (30% below the base size).
+			'challan_item_meta_font_size'                => array(
+				'type'    => 'string',
+				'default' => '',
+				'section' => 'invoice',
+				'choices' => array( '', 'same', '6', '7', '8', '9', '10', '11', '12', '13', '14', '16', '18', '20', '24' ),
+			),
 			'wpifw_invoice_footer_font_size'             => array(
 				'type'    => 'string',
 				'default' => '9',

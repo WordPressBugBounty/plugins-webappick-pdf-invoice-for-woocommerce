@@ -144,6 +144,11 @@ abstract class AbstractRenderer {
 			$this->is_rtl()
 		);
 
+		// Settings-driven rules come before hook and custom CSS, so a
+		// merchant's own CSS overrides them (the PDF engine lets the later
+		// of two equal selectors win and ignores !important).
+		$css .= $this->settings_css();
+
 		// Preserved v1 action: hook-provided CSS, captured from output.
 		ob_start();
 		do_action( 'woo_invoice_custom_style', $this->type() );
@@ -259,6 +264,18 @@ abstract class AbstractRenderer {
 			return (string) apply_filters( 'woo_invoice_delivery_address_title', 'Delivery Address' );
 		}
 		return (string) apply_filters( 'woo_invoice_invoice_title', 'Invoice' );
+	}
+
+	/**
+	 * CSS that follows from settings, placed before hook-provided and
+	 * custom CSS so those can override it.
+	 *
+	 * @since 4.0.4
+	 *
+	 * @return string
+	 */
+	protected function settings_css() {
+		return '';
 	}
 
 	/**

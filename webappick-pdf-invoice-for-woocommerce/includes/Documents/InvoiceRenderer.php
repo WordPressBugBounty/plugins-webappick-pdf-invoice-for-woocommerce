@@ -79,20 +79,48 @@ class InvoiceRenderer extends AbstractRenderer {
 		$title = $this->document_title();
 		$size  = (string) $this->settings->get( 'wpifw_invoice_font_size' );
 
-		// Item meta lines (SKU, category, description…) print 30%
-		// smaller than the base size — 10px base gives 7px meta
-		// (user decision 2026-08-20; overrides default.css's `small`).
-		$base = (float) $size > 0 ? (float) $size : 11;
-		$meta = max( 1, (int) round( $base * 0.7 ) );
-
 		return '<!DOCTYPE html><html><head>'
 			. '<title>' . esc_html( $title ) . '</title>'
 			. '<style>' . $this->css()
-			. "\n.product-meta { font-size: " . esc_attr( (string) $meta ) . 'px; }'
 			. '</style></head>'
 			. '<body style="font-size:' . esc_attr( $size ) . 'px">'
 			. $inner
 			. '</body></html>';
+	}
+
+	/**
+	 * Item meta lines (SKU, category, description…) at their configured
+	 * size. Placed before custom CSS (see AbstractRenderer::css()), so a
+	 * `.product-meta` rule in Custom CSS now also applies in the PDF.
+	 *
+	 * @since 4.0.4
+	 *
+	 * @return string
+	 */
+	protected function settings_css() {
+		return "\n.product-meta { font-size: " . esc_attr( (string) $this->item_meta_size() ) . 'px; }';
+	}
+
+	/**
+	 * Font size of item meta lines in px. Setting `challan_item_meta_font_size`:
+	 * '' (default) = 30% smaller than the base size, as since 4.0.0 (10px
+	 * base gives 7px); 'same' = the base size; a number = that size.
+	 *
+	 * @since 4.0.4
+	 *
+	 * @return int
+	 */
+	public function item_meta_size() {
+		$size   = (float) $this->settings->get( 'wpifw_invoice_font_size' );
+		$base   = $size > 0 ? $size : 11;
+		$choice = (string) $this->settings->get( 'challan_item_meta_font_size' );
+		if ( 'same' === $choice ) {
+			return max( 1, (int) round( $base ) );
+		}
+		if ( ctype_digit( $choice ) && (int) $choice > 0 ) {
+			return (int) $choice;
+		}
+		return max( 1, (int) round( $base * 0.7 ) );
 	}
 
 	/**

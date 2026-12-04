@@ -1100,9 +1100,9 @@ class Insights {
 					</div>
 				</div>
 				<div class="wapk-dr-modal-footer">
-					<a href="#" class="button button-link dont-bother-me disabled"><?php esc_html_e( 'I rather wouldn\'t say', 'webappick-pdf-invoice-for-woocommerce' ); ?></a>
-					<button class="button button-secondary deactivate disabled"><?php esc_html_e( 'Submit & Deactivate', 'webappick-pdf-invoice-for-woocommerce' ); ?></button>
-					<button class="button button-primary modal-close disabled"><?php esc_html_e( 'Cancel', 'webappick-pdf-invoice-for-woocommerce' ); ?></button>
+					<a href="#" class="button button-link dont-bother-me"><?php esc_html_e( 'I rather wouldn\'t say', 'webappick-pdf-invoice-for-woocommerce' ); ?></a>
+					<button class="button button-secondary deactivate"><?php esc_html_e( 'Submit & Deactivate', 'webappick-pdf-invoice-for-woocommerce' ); ?></button>
+					<button class="button button-primary modal-close"><?php esc_html_e( 'Cancel', 'webappick-pdf-invoice-for-woocommerce' ); ?></button>
 				</div>
 			</div>
 		</div>
@@ -1231,11 +1231,12 @@ class Insights {
 							modal.removeClass('modal-active');
 							// modal.find('.wapk-dr-modal-wrap').show();
 							supportResponse.hide().find('.wrapper').html('');
-							reasonResponse.show();
+							// The overlay only exists with the support prompt; empty, it would cover the reasons (4.0.5).
+							if ( reasonResponse.find( '.not-interested' ).length ) reasonResponse.show();
 							support.hide();
 							// enable buttons and restore original labels
 							buttons.removeClass('disabled');
-							responseButtons.addClass('disabled');
+							// Footer buttons stay usable: deactivating never depends on answering (4.0.5).
 							buttons.each(function () {
 								var self = $(this), label = self.attr('data-label');
 								if (label) self.text(label);
