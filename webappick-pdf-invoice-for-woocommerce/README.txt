@@ -4,7 +4,7 @@ Donate link: https://webappick.com
 Tags: woocommerce pdf invoice, woocommerce invoice, packing slip, pdf invoice, invoice generator
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 4.0.5
+Stable tag: 4.0.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -309,6 +309,9 @@ Please read the [documentation](https://webappick.com/docs/woo-invoice/installat
 
 == Upgrade Notice ==
 
+= 4.0.6 =
+Fixes private order-line details from other plugins printing on Challan Pro documents, and tax rates that share a name printing as one tax row. Nothing else changes.
+
 = 4.0.5 =
 Fixes the deactivation window on the Plugins screen: its buttons were disabled, so the plugin could not be deactivated from it. Nothing else changes.
 
@@ -332,6 +335,10 @@ Major update: new admin app and document engine. Settings and invoice numbers ca
 = 💎 Translation Request 💎 =
 We are looking for people to help translate this plugin. If you can help we would love for you to jump in and do so.
 Help us & the WordPress community, translate the plugin [here](https://translate.wordpress.org/projects/wp-plugins/webappick-pdf-invoice-for-woocommerce/)
+
+= 4.0.6  ( December 10, 2026 ) =
+* Fixed: Private order-line details that other plugins save and WooCommerce hides (for example a wholesale role or the cost of goods) no longer print under products on Challan Pro invoices, packing slips and credit notes. Visible item details still print.
+* Fixed: With "Split tax totals" on, two tax rates with the same name (for example "BTW" 21% and "BTW" 6%) now print one row each with their own amount, instead of the whole tax under one percentage.
 
 = 4.0.5  ( December 3, 2026 ) =
 * Fixed: On the Plugins screen, the feedback window shown when you deactivate Challan kept its buttons disabled, so the plugin could not be deactivated from it. "Submit & Deactivate", "I rather wouldn't say" and "Cancel" now always work, with or without feedback.

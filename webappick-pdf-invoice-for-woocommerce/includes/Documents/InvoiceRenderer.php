@@ -859,7 +859,7 @@ class InvoiceRenderer extends AbstractRenderer {
 			// WooCommerce tax line, labeled with the rate's percentage —
 			// the per-rate breakdown VAT/GST regimes ask for. Off = the
 			// single Tax row, byte-identical to before.
-			$tax_totals = $this->settings->get( 'challan_split_tax_totals' ) ? $order->get_tax_totals() : array();
+			$tax_totals = $this->settings->get( 'challan_split_tax_totals' ) ? $this->tax_totals_by_rate( $order ) : array();
 			if ( array() !== $tax_totals ) {
 				foreach ( $tax_totals as $code => $tax ) {
 					// Unique row key per rate — the v1 woo_invoice_order_total
@@ -1081,6 +1081,11 @@ class InvoiceRenderer extends AbstractRenderer {
 	 * stops at YITH PDF invoice meta, through the preserved
 	 * woo_invoice_display_formatted_meta_data filter.
 	 *
+	 * Keys starting with "_" are private to the plugin that saved them
+	 * (wholesale role, cost of goods, profit…) and WooCommerce hides them
+	 * everywhere; v1 asked for them too and printed them (CHL-16), so they
+	 * are now skipped like WooCommerce does.
+	 *
 	 * @param \WC_Order_Item_Product $item Line item.
 	 * @return string HTML.
 	 */
@@ -1090,7 +1095,7 @@ class InvoiceRenderer extends AbstractRenderer {
 		$hidden = (array) apply_filters( 'woocommerce_hidden_order_itemmeta', $defaults ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 
 		$html = '';
-		foreach ( $item->get_formatted_meta_data( '' ) as $meta ) {
+		foreach ( $item->get_formatted_meta_data() as $meta ) {
 			if ( in_array( $meta->key, $hidden, true ) ) {
 				continue;
 			}
@@ -1148,20 +1153,93 @@ class InvoiceRenderer extends AbstractRenderer {
 	}
 
 	/**
+	 * The order's tax totals, one entry per tax rate (CHL-18).
+	 *
+	 * WC_Order::get_tax_totals() merges tax lines by tax code (country,
+	 * state, name, priority), so a 21% and a 6% rate both named "BTW"
+	 * became one entry carrying the last rate's id, and the row printed
+	 * the whole VAT as "BTW (6%)". An entry that covers several rates is
+	 * split into one entry per rate, built from the order's tax lines the
+	 * way WooCommerce builds its own; entries for a single rate are kept
+	 * exactly as WooCommerce (and its woocommerce_order_get_tax_totals
+	 * filter) returned them.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @return array<string,object> Entries shaped like get_tax_totals().
+	 */
+	protected function tax_totals_by_rate( \WC_Order $order ) {
+		$items_by_code = array();
+		foreach ( $order->get_items( 'tax' ) as $item_id => $item ) {
+			$items_by_code[ $item->get_rate_code() ][ $item_id ] = $item;
+		}
+
+		$hide_zero = apply_filters( 'woocommerce_order_hide_zero_taxes', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's filter, as get_tax_totals() applies it.
+		$totals    = array();
+		foreach ( $order->get_tax_totals() as $code => $tax ) {
+			$items    = isset( $items_by_code[ $code ] ) ? $items_by_code[ $code ] : array();
+			$rate_ids = array();
+			foreach ( $items as $item ) {
+				$rate_ids[ (int) $item->get_rate_id() ] = true;
+			}
+			if ( count( $rate_ids ) < 2 ) {
+				$totals[ $code ] = $tax;
+				continue;
+			}
+
+			$split = array();
+			foreach ( $items as $item_id => $item ) {
+				$rate_id = (int) $item->get_rate_id();
+				if ( ! isset( $split[ $rate_id ] ) ) {
+					$split[ $rate_id ]         = new \stdClass();
+					$split[ $rate_id ]->amount = 0;
+				}
+				$split[ $rate_id ]->id          = $item_id;
+				$split[ $rate_id ]->rate_id     = $rate_id;
+				$split[ $rate_id ]->is_compound = $item->is_compound();
+				$split[ $rate_id ]->label       = $item->get_label();
+				$split[ $rate_id ]->amount     += (float) $item->get_tax_total() + (float) $item->get_shipping_tax_total();
+				// The percentage saved on the tax line (WooCommerce 3.7+). Read
+				// the stored value: the getter returns 0 when none was saved
+				// (older orders, imports), which would print "BTW (0%)".
+				// Without one, split_tax_label() looks the rate up instead.
+				$saved = wc_get_order_item_meta( $item_id, 'rate_percent', true );
+				if ( is_numeric( $saved ) ) {
+					$split[ $rate_id ]->rate_percent = (float) $saved;
+				}
+			}
+			foreach ( $split as $rate_id => $entry ) {
+				if ( $hide_zero && 0.0 === (float) $entry->amount ) {
+					continue;
+				}
+				$entry->formatted_amount          = wc_price( $entry->amount, array( 'currency' => $order->get_currency() ) );
+				$totals[ $code . '-' . $rate_id ] = $entry;
+			}
+		}
+
+		return $totals;
+	}
+
+	/**
 	 * Label for a split tax-totals row: the WooCommerce rate label plus
 	 * its percentage — "VAT (19%)". Trailing zeros trimmed (7.5, 19).
 	 *
-	 * @param object $tax One entry from WC_Order::get_tax_totals().
+	 * @param object $tax One entry from WC_Order::get_tax_totals() or tax_totals_by_rate().
 	 * @return string
 	 */
 	protected function split_tax_label( $tax ) {
-		$label = (string) $tax->label;
-		if ( isset( $tax->rate_id ) ) {
+		$label   = (string) $tax->label;
+		$percent = null;
+		if ( isset( $tax->rate_percent ) ) {
+			// Split entries carry the percentage saved on the order.
+			$percent = (float) $tax->rate_percent;
+		} elseif ( isset( $tax->rate_id ) ) {
 			$rate = \WC_Tax::_get_tax_rate( (int) $tax->rate_id );
 			if ( isset( $rate['tax_rate'] ) ) {
-				$percent = rtrim( rtrim( number_format( (float) $rate['tax_rate'], 4, '.', '' ), '0' ), '.' );
-				$label  .= ' (' . $percent . '%)';
+				$percent = (float) $rate['tax_rate'];
 			}
+		}
+		if ( null !== $percent ) {
+			$label .= ' (' . rtrim( rtrim( number_format( $percent, 4, '.', '' ), '0' ), '.' ) . '%)';
 		}
 		return $label;
 	}
