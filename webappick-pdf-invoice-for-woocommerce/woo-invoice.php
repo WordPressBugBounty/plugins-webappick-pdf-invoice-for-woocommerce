@@ -6,7 +6,7 @@
  * Plugin Name:  PDF Invoices & Packing Slips for WooCommerce – Challan Invoice Plugin
  * Plugin URI:   https://webappick.com
  * Description:  WooCommerce PDF invoice generator with automatic invoice email attachment. Create packing slips, shipping labels, credit notes, multilingual.
- * Version:      4.0.6
+ * Version:      4.0.7
  * Author:       WebAppick
  * Author URI:   https://webappick.com
  * License:      GPLv2
@@ -19,7 +19,7 @@
  * Tested up to: 7.2
  * Requires PHP: 7.4
  * WC requires at least: 3.2
- * WC tested up to: 11.2
+ * WC tested up to: 11.3
  **/
 
 // If this file is called directly, abort.
@@ -28,7 +28,7 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 if ( ! defined( 'CHALLAN_VERSION' ) ) {
-	define( 'CHALLAN_VERSION', '4.0.6' );
+	define( 'CHALLAN_VERSION', '4.0.7' );
 }
 
 if ( ! defined( 'CHALLAN_ROOT_FILE' ) ) {

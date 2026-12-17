@@ -11,6 +11,7 @@ use Challan\Admin\DocumentButtons;
 use Challan\Documents\AbstractRenderer;
 use Challan\Documents\BrowserView;
 use Challan\Documents\CustomerAccess;
+use Challan\Documents\Language;
 use Challan\Documents\PdfEngine;
 use Challan\Documents\Templates;
 use Challan\Settings\Repository;
@@ -158,7 +159,7 @@ class DocumentsController extends AbstractController {
 		 *              invoices only; with Pro, guest links); or access
 		 *              granted through the `challan_document_access` filter.
 		 * Licence:     None (Pro document types need Challan Pro active)
-		 * Request:     Path `id`; query `type`, `key`, `output` (see args)
+		 * Request:     Path `id`; query `type`, `key`, `output`, `lang` (see args)
 		 * Response:    File, then exits: application/pdf (inline for
 		 *              `output=pdf`, attachment for `output=download`) or
 		 *              text/html (`output=html`). See get_document_schema().
@@ -191,6 +192,11 @@ class DocumentsController extends AbstractController {
 						'description' => __( '"pdf" shows the PDF in the browser, "download" downloads it, "html" returns the document as a web page. Any other value is treated as "pdf".', 'webappick-pdf-invoice-for-woocommerce' ),
 						'type'        => 'string',
 						'default'     => 'pdf',
+					),
+					'lang'   => array(
+						'description' => __( 'WPML or Polylang language code to print the document in. Ignored when it is not an active language of the store; the Document language setting of Challan Pro wins.', 'webappick-pdf-invoice-for-woocommerce' ),
+						'type'        => 'string',
+						'default'     => '',
 					),
 				),
 			),
@@ -397,7 +403,13 @@ class DocumentsController extends AbstractController {
 			return new \WP_Error( 'challan_generate_ignored', __( 'Invoice can not generated', 'webappick-pdf-invoice-for-woocommerce' ), array( 'status' => 403 ) );
 		}
 
-		$html     = $renderer->render( $order );
+		// '' (unknown language, no multilingual plugin) switches nothing.
+		Language::switch_to( Language::active_locale( (string) $request['lang'] ) );
+		try {
+			$html = $renderer->render( $order );
+		} finally {
+			Language::restore();
+		}
 		$filename = $renderer->type() . '-' . $order->get_order_number();
 
 		return $this->stream( $html, $renderer->type(), (string) $request['output'], $filename, $order );

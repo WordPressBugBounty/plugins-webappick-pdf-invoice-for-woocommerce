@@ -9,6 +9,7 @@
 namespace Challan\Frontend;
 
 use Challan\Documents\CustomerAccess;
+use Challan\Documents\Language;
 use Challan\Settings\Repository;
 
 if ( ! defined( 'WPINC' ) ) {
@@ -104,7 +105,7 @@ class AccountDownloads {
 			$args['output'] = 'download';
 		}
 
-		return add_query_arg( $args, rest_url( sprintf( 'challan/v1/orders/%d/document', $order->get_id() ) ) );
+		return add_query_arg( Language::link_args( $args, $this->settings ), rest_url( sprintf( 'challan/v1/orders/%d/document', $order->get_id() ) ) );
 	}
 
 	/**

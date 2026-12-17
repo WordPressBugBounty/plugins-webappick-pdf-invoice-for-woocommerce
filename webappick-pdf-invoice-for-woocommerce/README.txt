@@ -4,7 +4,7 @@ Donate link: https://webappick.com
 Tags: woocommerce pdf invoice, woocommerce invoice, packing slip, pdf invoice, invoice generator
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 4.0.6
+Stable tag: 4.0.7
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -309,6 +309,9 @@ Please read the [documentation](https://webappick.com/docs/woo-invoice/installat
 
 == Upgrade Notice ==
 
+= 4.0.7 =
+For multilingual stores (WPML or Polylang): your own invoice texts can be translated, and customers get their invoice in the language of the page they opened it from. Nothing changes for other stores.
+
 = 4.0.6 =
 Fixes private order-line details from other plugins printing on Challan Pro documents, and tax rates that share a name printing as one tax row. Nothing else changes.
 
@@ -335,6 +338,11 @@ Major update: new admin app and document engine. Settings and invoice numbers ca
 = 💎 Translation Request 💎 =
 We are looking for people to help translate this plugin. If you can help we would love for you to jump in and do so.
 Help us & the WordPress community, translate the plugin [here](https://translate.wordpress.org/projects/wp-plugins/webappick-pdf-invoice-for-woocommerce/)
+
+= 4.0.7  ( December 17, 2026 ) =
+* New: The invoice texts you type in Challan's settings (company name and details, terms and conditions, other information, download button label and more) can be translated with WPML or Polylang. The settings page always shows and saves your original text.
+* Fixed: On stores with WPML or Polylang, an invoice opened from a translated My Account page now prints in the language of that page instead of the site language.
+* WooCommerce 11.3 Compatibility Tested
 
 = 4.0.6  ( December 10, 2026 ) =
 * Fixed: Private order-line details that other plugins save and WooCommerce hides (for example a wholesale role or the cost of goods) no longer print under products on Challan Pro invoices, packing slips and credit notes. Visible item details still print.

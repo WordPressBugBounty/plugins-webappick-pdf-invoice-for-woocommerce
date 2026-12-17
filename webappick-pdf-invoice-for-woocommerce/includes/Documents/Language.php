@@ -228,6 +228,57 @@ final class Language {
 	}
 
 	/**
+	 * Add the visitor's language to a customer's document link, so the
+	 * document opens in the language of the page the link is on (the REST
+	 * request that prints it has no language of its own).
+	 *
+	 * Unchanged without WPML / Polylang, and when the store chose the site
+	 * language for its documents.
+	 *
+	 * @since 4.0.7
+	 *
+	 * @param array<string,string> $args     Link query arguments.
+	 * @param Repository           $settings Settings source.
+	 * @return array<string,string>
+	 */
+	public static function link_args( array $args, Repository $settings ) {
+		if ( challan_is_pro_active() && 'wpifw_pdf_site_language' === (string) $settings->get( 'wpifw_pdf_document_language' ) ) {
+			return $args;
+		}
+		$code = (string) apply_filters( 'wpml_current_language', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's API.
+		if ( '' !== self::active_locale( $code ) ) {
+			$args['lang'] = rawurlencode( $code );
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Locale of one of the store's active WPML / Polylang languages.
+	 *
+	 * @since 4.0.7
+	 *
+	 * @param string $code Language code ('es').
+	 * @return string Locale ('es_ES'); '' for an unknown language.
+	 */
+	public static function active_locale( $code ) {
+		$code = (string) $code;
+		if ( '' === $code ) {
+			return '';
+		}
+
+		// Polylang's own list: its version of WPML's filter needs a page.
+		if ( function_exists( 'pll_languages_list' ) ) {
+			$locales = array_combine( pll_languages_list(), pll_languages_list( array( 'fields' => 'locale' ) ) );
+			return isset( $locales[ $code ] ) ? (string) $locales[ $code ] : '';
+		}
+
+		$languages = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's API.
+
+		return is_array( $languages ) && isset( $languages[ $code ]['default_locale'] ) ? (string) $languages[ $code ]['default_locale'] : '';
+	}
+
+	/**
 	 * WPML's language code for a locale ('fr' for fr_FR); codes pass through.
 	 *
 	 * @param string $locale Locale.

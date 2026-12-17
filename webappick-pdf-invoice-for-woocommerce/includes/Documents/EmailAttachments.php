@@ -111,7 +111,7 @@ class EmailAttachments {
 		} else {
 			$args['output'] = 'download';
 		}
-		$url = add_query_arg( $args, rest_url( sprintf( 'challan/v1/orders/%d/document', $order->get_id() ) ) );
+		$url = add_query_arg( Language::link_args( $args, $this->settings ), rest_url( sprintf( 'challan/v1/orders/%d/document', $order->get_id() ) ) );
 
 		$label = (string) $this->settings->get( 'wpifw_DOWNLOAD_INVOICE_TEXT' );
 		$label = '' !== $label ? $label : __( 'Download Invoice', 'webappick-pdf-invoice-for-woocommerce' );

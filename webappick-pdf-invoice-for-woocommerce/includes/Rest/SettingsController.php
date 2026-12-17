@@ -7,6 +7,7 @@
 
 namespace Challan\Rest;
 
+use Challan\Settings\DefaultLanguage;
 use Challan\Settings\Registry;
 use Challan\Settings\Repository;
 
@@ -114,7 +115,7 @@ class SettingsController extends AbstractController {
 	 *                           (the `settings` key).
 	 */
 	public function get_settings() {
-		return rest_ensure_response( array( 'settings' => $this->repository->all() ) );
+		return rest_ensure_response( array( 'settings' => DefaultLanguage::run( array( $this->repository, 'all' ) ) ) );
 	}
 
 	/**
@@ -140,7 +141,11 @@ class SettingsController extends AbstractController {
 			);
 		}
 
-		$result = $this->repository->save( $values, challan_is_pro_active() );
+		$result = DefaultLanguage::run(
+			function () use ( $values ) {
+				return $this->repository->save( $values, challan_is_pro_active() );
+			}
+		);
 
 		if ( array() !== $result['errors'] && array() === $result['saved'] ) {
 			return new \WP_Error(

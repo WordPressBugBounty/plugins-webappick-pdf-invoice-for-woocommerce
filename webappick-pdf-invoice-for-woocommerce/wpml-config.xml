@@ -1,0 +1,24 @@
+<wpml-config>
+	<!--
+		Texts the shop owner types in Challan's settings and the documents print.
+		Labels that come from the plugin itself are translated through its text domain.
+	-->
+	<admin-texts>
+		<!-- Seller -->
+		<key name="wpifw_cname"/>
+		<key name="wpifw_cdetails"/>
+		<key name="wpifw_terms_and_condition"/>
+		<key name="wpifw_other_information"/>
+		<!-- Buttons and document labels -->
+		<key name="wpifw_DOWNLOAD_INVOICE_TEXT"/>
+		<key name="wpifw_delivery_address_block_title_to"/>
+		<key name="_winvoice_post_meta_label"/>
+		<key name="_winvoice_order_item_meta_label"/>
+		<!-- Challan Pro documents -->
+		<key name="wpifw_INVOICE_TITLE"/>
+		<key name="wpifw_CREDIT_NOTE_TITLE"/>
+		<key name="wpifw_SHIPPING_LABEL_TEXT"/>
+		<key name="wpifw_signature_text"/>
+		<key name="challan_seller_vat_label"/>
+	</admin-texts>
+</wpml-config>

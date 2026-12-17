@@ -8,6 +8,7 @@
 
 namespace Challan\Rest;
 
+use Challan\Settings\DefaultLanguage;
 use Challan\Settings\Registry;
 use Challan\Settings\Repository;
 
@@ -145,7 +146,7 @@ class BootstrapController extends AbstractController {
 	public function get_bootstrap() {
 		$payload = array(
 			'version'        => CHALLAN_VERSION,
-			'settings'       => $this->repository->all(),
+			'settings'       => DefaultLanguage::run( array( $this->repository, 'all' ) ),
 			'schema'         => $this->registry->schema(),
 			'system'         => SystemStatusController::snapshot(),
 			'fonts'          => $this->fonts_payload(),
