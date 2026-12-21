@@ -4,7 +4,7 @@ Donate link: https://webappick.com
 Tags: woocommerce pdf invoice, woocommerce invoice, packing slip, pdf invoice, invoice generator
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 4.0.7
+Stable tag: 4.0.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -309,6 +309,9 @@ Please read the [documentation](https://webappick.com/docs/woo-invoice/installat
 
 == Upgrade Notice ==
 
+= 4.0.8 =
+Document labels print in your store's language with a WordPress.org language pack, and stores upgraded from Challan Pro 4.5 get the Invoice button in My Account back. Nothing else changes.
+
 = 4.0.7 =
 For multilingual stores (WPML or Polylang): your own invoice texts can be translated, and customers get their invoice in the language of the page they opened it from. Nothing changes for other stores.
 
@@ -338,6 +341,11 @@ Major update: new admin app and document engine. Settings and invoice numbers ca
 = 💎 Translation Request 💎 =
 We are looking for people to help translate this plugin. If you can help we would love for you to jump in and do so.
 Help us & the WordPress community, translate the plugin [here](https://translate.wordpress.org/projects/wp-plugins/webappick-pdf-invoice-for-woocommerce/)
+
+= 4.0.8  ( December 21, 2026 ) =
+* Fixed: On stores using a language with a WordPress.org translation (for example Dutch, Spanish, Japanese or Arabic), document labels such as Invoice Number, Order Date, Payment Method and Order Total now print in the store's language. These labels can also be translated with Loco Translate.
+* Fixed: On stores upgraded from Challan Pro 4.5, the Invoice button shows again in My Account > Orders for the order statuses chosen in version 4.5.
+* WooCommerce 11.4 Compatibility Tested
 
 = 4.0.7  ( December 17, 2026 ) =
 * New: The invoice texts you type in Challan's settings (company name and details, terms and conditions, other information, download button label and more) can be translated with WPML or Polylang. The settings page always shows and saves your original text.

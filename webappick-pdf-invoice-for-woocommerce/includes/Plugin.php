@@ -115,6 +115,7 @@ final class Plugin {
 		$this->invoice_number()->register();
 		( new \Challan\Documents\MetaFields() )->register();
 		\Challan\Documents\Language::register();
+		\Challan\Documents\BundledTranslations::register();
 		( new EmailAttachments( $this->repository(), $this->invoice_renderer(), $this->engine(), $this->invoice_number() ) )->register();
 		( new AccountDownloads( $this->repository() ) )->register();
 		( new AppServices() )->register();

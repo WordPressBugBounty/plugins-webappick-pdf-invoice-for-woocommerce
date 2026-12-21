@@ -66,6 +66,11 @@ class Repository {
 			return (int) get_option( self::LEGACY_PATH_IDS[ $key ], 0 );
 		}
 
+		// Challan Pro 4.5 stored email IDs in the customer-download list.
+		if ( LegacyDownloadStatuses::KEY === $key && is_array( $raw ) ) {
+			$raw = LegacyDownloadStatuses::normalize( $raw );
+		}
+
 		return self::cast( $field, $raw );
 	}
 
