@@ -24,7 +24,8 @@ if ( ! defined( 'WPINC' ) ) {
  *
  * The switch runs through v1's actions (`woo_invoice_switch_language` /
  * `woo_invoice_restore_language`), whose default callbacks switch WPML or
- * Polylang and the WordPress locale, so translated labels follow. Arabic,
+ * Polylang and the WordPress locale (held against TranslatePress, which
+ * follows the page), so translated labels follow. Arabic,
  * Persian, Hebrew and Urdu documents print right-to-left (filterable
  * through v1's `woo_invoice_set_rtl`). A Challan Pro feature.
  */
@@ -187,6 +188,7 @@ final class Language {
 		}
 
 		if ( determine_locale() !== $locale ) {
+			$release = self::hold_locale( $locale, array( 'locale', 'plugin_locale' ) );
 			if ( switch_to_locale( $locale ) ) {
 				$undo[] = 'restore_previous_locale';
 			} else {
@@ -197,11 +199,54 @@ final class Language {
 					unload_textdomain( 'webappick-pdf-invoice-for-woocommerce', true );
 					load_textdomain( 'webappick-pdf-invoice-for-woocommerce', $mo, $locale );
 					$undo[] = array( __CLASS__, 'reload_textdomain' );
+					// Without a WordPress switch, TranslatePress goes by its own language.
+					if ( ! empty( $GLOBALS['TRP_LANGUAGE'] ) ) {
+						$page                    = $GLOBALS['TRP_LANGUAGE'];
+						$GLOBALS['TRP_LANGUAGE'] = $locale; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- TranslatePress's global, for this document only.
+						$undo[]                  = static function () use ( $page ) {
+							$GLOBALS['TRP_LANGUAGE'] = $page; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- TranslatePress's global.
+						};
+					}
 				}
 			}
+			// Undo runs from the end: let go before the page's language loads again.
+			$undo[] = $release;
+			// Only now: switch_to_locale() asks it whether there is anything to switch.
+			$undo[] = self::hold_locale( $locale, array( 'determine_locale' ) );
 		}
 
 		self::$stack[] = $undo;
+	}
+
+	/**
+	 * Keep a switched locale while TranslatePress is active: it answers every
+	 * request for the locale with the language of the page, so a document in
+	 * another language would still load the labels of the page's language.
+	 *
+	 * Does nothing without TranslatePress.
+	 *
+	 * @since 4.0.9
+	 *
+	 * @param string   $locale Locale.
+	 * @param string[] $hooks  WordPress's locale filters to hold.
+	 * @return callable Lets go of the locale.
+	 */
+	private static function hold_locale( $locale, array $hooks ) {
+		if ( ! class_exists( 'TRP_Translate_Press', false ) ) {
+			return '__return_null';
+		}
+		$hold = static function () use ( $locale ) {
+			return $locale;
+		};
+		foreach ( $hooks as $hook ) {
+			add_filter( $hook, $hold, PHP_INT_MAX );
+		}
+
+		return static function () use ( $hold, $hooks ) {
+			foreach ( $hooks as $hook ) {
+				remove_filter( $hook, $hold, PHP_INT_MAX );
+			}
+		};
 	}
 
 	/**

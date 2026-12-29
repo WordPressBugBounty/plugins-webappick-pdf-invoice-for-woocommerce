@@ -46,7 +46,7 @@ class DeliveryAddressRenderer extends AbstractRenderer {
 	 * @return string Full HTML.
 	 */
 	public function render_many( array $orders ) {
-		return $this->wrap( $this->grid( $orders ) );
+		return TranslationMarkers::strip( $this->wrap( $this->grid( $orders ) ) );
 	}
 
 	/**

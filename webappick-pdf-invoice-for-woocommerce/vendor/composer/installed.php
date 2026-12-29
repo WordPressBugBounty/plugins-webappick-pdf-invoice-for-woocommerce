@@ -3,7 +3,7 @@
         'name' => 'webappick/challan',
         'pretty_version' => '2.x-dev',
         'version' => '2.9999999.9999999.9999999-dev',
-        'reference' => 'ee6ecbe51591c7619591e66ee7f84529b8027b0c',
+        'reference' => 'f32a7e566cff8ba7385f288078ec0d6f35b4703c',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -94,7 +94,7 @@
         'webappick/challan' => array(
             'pretty_version' => '2.x-dev',
             'version' => '2.9999999.9999999.9999999-dev',
-            'reference' => 'ee6ecbe51591c7619591e66ee7f84529b8027b0c',
+            'reference' => 'f32a7e566cff8ba7385f288078ec0d6f35b4703c',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

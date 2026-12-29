@@ -96,9 +96,11 @@ abstract class AbstractRenderer {
 	public function render( \WC_Order $order ) {
 		$this->rtl = Language::is_rtl( $this->settings, $order );
 		$switched  = Language::begin( $this->settings, $order );
+		$order     = Currency::begin( $order );
 		try {
-			return $this->wrap( $this->body( $order ) );
+			return TranslationMarkers::strip( $this->wrap( $this->body( $order ) ) );
 		} finally {
+			Currency::end();
 			if ( $switched ) {
 				Language::end();
 			}
@@ -119,9 +121,11 @@ abstract class AbstractRenderer {
 			// One stylesheet per document: the first order's direction.
 			$first_rtl = null === $first_rtl ? $this->rtl : $first_rtl;
 			$switched  = Language::begin( $this->settings, $order );
+			$order     = Currency::begin( $order );
 			try {
 				$bodies[] = $this->body( $order );
 			} finally {
+				Currency::end();
 				if ( $switched ) {
 					Language::end();
 				}
@@ -129,7 +133,7 @@ abstract class AbstractRenderer {
 		}
 		$this->rtl = (bool) $first_rtl;
 
-		return $this->wrap( implode( '<div class="pageBreak"></div>', $bodies ) );
+		return TranslationMarkers::strip( $this->wrap( implode( '<div class="pageBreak"></div>', $bodies ) ) );
 	}
 
 	/**

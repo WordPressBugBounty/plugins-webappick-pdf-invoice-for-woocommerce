@@ -4,7 +4,7 @@ Donate link: https://webappick.com
 Tags: woocommerce pdf invoice, woocommerce invoice, packing slip, pdf invoice, invoice generator
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 4.0.8
+Stable tag: 4.0.9
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -309,6 +309,9 @@ Please read the [documentation](https://webappick.com/docs/woo-invoice/installat
 
 == Upgrade Notice ==
 
+= 4.0.9 =
+Fixes invoices on stores that use TranslatePress or the FOX currency switcher: no translation codes on the PDF, the right document language and the order's own currency. Nothing changes for other stores.
+
 = 4.0.8 =
 Document labels print in your store's language with a WordPress.org language pack, and stores upgraded from Challan Pro 4.5 get the Invoice button in My Account back. Nothing else changes.
 
@@ -341,6 +344,11 @@ Major update: new admin app and document engine. Settings and invoice numbers ca
 = 💎 Translation Request 💎 =
 We are looking for people to help translate this plugin. If you can help we would love for you to jump in and do so.
 Help us & the WordPress community, translate the plugin [here](https://translate.wordpress.org/projects/wp-plugins/webappick-pdf-invoice-for-woocommerce/)
+
+= 4.0.9  ( December 29, 2026 ) =
+* Fixed: On stores with TranslatePress, invoices attached to order emails no longer print translation codes such as "#!trpst#trp-gettext" around the labels.
+* Fixed: On stores with TranslatePress, a document now prints in its own language instead of the language of the page it was opened from.
+* Fixed: On stores with the FOX currency switcher (WOOCS), documents now print the currency symbol and decimals of the order instead of the currency the visitor is browsing in.
 
 = 4.0.8  ( December 21, 2026 ) =
 * Fixed: On stores using a language with a WordPress.org translation (for example Dutch, Spanish, Japanese or Arabic), document labels such as Invoice Number, Order Date, Payment Method and Order Total now print in the store's language. These labels can also be translated with Loco Translate.
